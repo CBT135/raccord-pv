@@ -125,7 +125,7 @@
   overlays["Tous les postes Capareseau"] = lyrAll;
   overlays["Postes privés (OSM)"] = lyrPriv;
   overlays["Projets voisins"] = lyrProj;
-  L.control.layers(base, overlays, { collapsed: true }).addTo(map);
+  const layersCtl = L.control.layers(base, overlays, { collapsed: true }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
 
   /* ---------- version mobile : panneau coulissant (aperçu / moitié / plein écran) à onglets ---------- */
@@ -434,6 +434,7 @@
     state.sel = 0; state.selUser = false; state.htaPrio = false;
     $("#site").textContent = `Site : ${state.site.lat.toFixed(5)}, ${state.site.lon.toFixed(5)}`;
     $("#hint").hidden = true;
+    renderZone();
     renderList(firstFull);
     renderPrives();
     tabCount("results", state.results.length);
@@ -556,6 +557,7 @@
       else if (p.pos === "commune" || p.pos === "lieudit") chips.push(`<span class="chip warn" title="Position inconnue dans Capareseau : poste placé ${p.pos === "commune" ? "au centre de la commune" : "sur le lieu-dit"} ${esc(p.posn || "du même nom")}. Déplacez-le sur la vue aérienne.">position approximative (${p.pos === "commune" ? "commune" : "lieu-dit"})</span>`);
       else if (p.pos === "osm" || p.pos === "inversion") chips.push(`<span class="chip" title="Coordonnées Capareseau aberrantes, position reprise ${p.pos === "osm" ? "d'OpenStreetMap" : "en inversant latitude et longitude"}">position ${p.pos === "osm" ? "OSM" : "rectifiée"}</span>`);
       if (p.pj === "1") chips.push(`<span class="chip warn">poste en projet S3REnR</span>`);
+      const zc = zoneChip(p); if (zc) chips.push(zc);
       if (cls === "part") chips.push(`<span class="chip warn">capacité &lt; ${fmt(pr.p)} MW</span>`);
       if (c.dep > 1) chips.push(`<span class="chip warn">câbles doublés (${c.dep} × ${fmt(c.cab.P, 1)} MW${c.cab.added ? ", chute de tension" : ""})</span>`);
       const gm = `https://www.google.com/maps/dir/?api=1&origin=${state.site.lat},${state.site.lon}&destination=${p.lat},${p.lon}&travelmode=walking`;
@@ -615,6 +617,7 @@
         arcs: racTargets(x).map(({ r, i, p }) => ({ lat: p.lat, lon: p.lon, alt: i > 0, hit: !!(idx >= 0 && state.results[idx] && keyOf(state.results[idx].p) === r.k) })), geo: x.geo, rac: x.rac.map((r) => r.n + (r.km ? ` (${fmt(r.km, 0)} km)` : "")), src: x.src })),
       zone: (() => { const A = projArea(); return { R: A.R, centers: A.centers, rings: unionRings(A.centers, A.R) }; })(),
       projMeta: state.projMeta,
+      zoneC: (() => { const zi = zoneInfo(state.site.lat, state.site.lon); return zi ? { k: zi.k, t: zi.t, d: zi.d, edge: zi.edge || null, pub: state.zonesMeta?.publication || null } : null; })(),
       hta: (() => {
         const h = state.hta; if (!pr.htaOn || !h || h.loading || h.err) return null;
         const c = htaCost(pr), st = htaStatus(pr, c || { L_m: Infinity });
@@ -737,6 +740,106 @@
     if (res) { r.route = res.d; r.routeGeom = res.geom; r.routeSrc = res.src; } else { r.routeSrc = "err"; }
     refreshResults();
   }
+
+  /* ---------- zones en contrainte Enedis / RTE ----------
+   * Carte des zones en contrainte pour raccorder de nouveaux projets de production HTA/BT (observatoire Enedis, avec RTE) :
+   * une zone par territoire de poste source. Copie simplifiée (≈ 80 m) dans data/zones-contrainte.json, coordonnées en
+   * entiers × 1e4 codées en écarts successifs. */
+  const ZONES_PAGE = "https://observatoire.enedis.fr/services/carte-zones-contrainte-projets-enr/carte";
+  const ZONE_ST = {
+    S: { cls: "sat", t: "Zone saturée", d: "aucune capacité disponible avant au moins 5 ans, sous réserve que les projets ayant réservé leur capacité soient réalisés dans les délais annoncés" },
+    T: { cls: "ten", t: "Zone partiellement saturée (en tension)", d: "capacité disponible sur le réseau de distribution à vérifier dans la cartographie des capacités Enedis, sous réserve de confirmation pour le réseau de transport (RTE)" },
+    F: { cls: "fav", t: "Zone non saturée (favorable)", d: "capacité disponible sur le réseau de distribution à vérifier dans la cartographie des capacités Enedis, sous réserve de confirmation pour le réseau de transport (RTE)" },
+    V: { cls: "fav", t: "Zone non saturée (très favorable)", d: "capacité disponible sur le réseau de distribution à vérifier dans la cartographie des capacités Enedis, sous réserve de confirmation pour le réseau de transport (RTE)" },
+    E: { cls: "eld", t: "Zone non opérée par Enedis", d: "réseau d'une entreprise locale de distribution : se renseigner auprès de ce gestionnaire" },
+  };
+  state.zones = null; state.zonesMeta = null;
+  async function loadZones() {
+    try {
+      const j = await fetch("data/zones-contrainte.json").then((r) => (r.ok ? r.json() : null));
+      if (!j || !Array.isArray(j.zones)) return;
+      state.zones = j.zones.map(([id, s, polys]) => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        const P = polys.map((rings) => rings.map((d) => {
+          const r = new Float64Array(d.length);
+          let x = 0, y = 0;
+          for (let i = 0; i < d.length; i += 2) {
+            x = i ? x + d[i] : d[0]; y = i ? y + d[i + 1] : d[1];
+            r[i] = x / 1e4; r[i + 1] = y / 1e4;
+            if (r[i] < x0) x0 = r[i]; if (r[i] > x1) x1 = r[i]; if (r[i + 1] < y0) y0 = r[i + 1]; if (r[i + 1] > y1) y1 = r[i + 1];
+          }
+          return r;
+        }));
+        return { id, s, P, bb: [x0, y0, x1, y1] };
+      });
+      state.zonesMeta = { publication: j.publication, maj: j.maj };
+      drawZones();
+      if (state.site) { renderZone(); if (state.results.length) refreshResults(); }
+    } catch (_) {}
+  }
+  const inRing = (r, x, y) => {
+    let inside = false;
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  // distance (m) du point au bord de la zone, pour signaler un site en limite
+  function edgeDist(z, lat, lon) {
+    const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
+    let best = Infinity;
+    for (const rings of z.P) for (const r of rings) for (let i = 2; i < r.length; i += 2) {
+      const ax = (r[i - 2] - lon) * kx, ay = (r[i - 1] - lat) * ky, bx = (r[i] - lon) * kx, by = (r[i + 1] - lat) * ky;
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+      const d = Math.hypot(ax + t * dx, ay + t * dy);
+      if (d < best) best = d;
+    }
+    return best;
+  }
+  function zoneAt(lat, lon) {
+    if (!state.zones) return null;
+    for (const z of state.zones) {
+      const [x0, y0, x1, y1] = z.bb;
+      if (lon < x0 || lon > x1 || lat < y0 || lat > y1) continue;
+      for (const rings of z.P) if (inRing(rings[0], lon, lat) && !rings.slice(1).some((h) => inRing(h, lon, lat))) return z;
+    }
+    return null;
+  }
+  const lyrZones = L.layerGroup().addTo(map);
+  layersCtl.addOverlay(lyrZones, "Zones en contrainte Enedis / RTE");
+  function drawZones() {
+    lyrZones.clearLayers();
+    if (!state.zones) return;
+    const sty = { S: { color: "#c92a2a", fillColor: "#e03131", fillOpacity: 0.16 }, T: { color: "#e8590c", fillColor: "#fd7e14", fillOpacity: 0.1 } };
+    for (const z of state.zones) {
+      const st = sty[z.s]; if (!st) continue;
+      const latlngs = z.P.map((rings) => rings.map((r) => { const a = []; for (let i = 0; i < r.length; i += 2) a.push([r[i + 1], r[i]]); return a; }));
+      L.polygon(latlngs, { renderer: canvas, weight: 0.8, opacity: 0.6, interactive: false, ...st }).addTo(lyrZones);
+    }
+    lyrZones.eachLayer((l) => l.bringToBack && l.bringToBack());
+  }
+  function zoneInfo(lat, lon) {
+    const z = zoneAt(lat, lon);
+    if (!z) return state.zones ? { k: "out", t: "Hors des zones publiées", d: "le site n'est couvert par aucune zone de la carte Enedis / RTE" } : null;
+    const near = edgeDist(z, lat, lon);
+    return { k: z.s, ...ZONE_ST[z.s], id: z.id, edge: near < 300 ? near : null };
+  }
+  function renderZone() {
+    const box = $("#zoneBox"); if (!box) return;
+    const zi = state.site && zoneInfo(state.site.lat, state.site.lon);
+    if (!zi) { box.innerHTML = ""; return; }
+    const pub = state.zonesMeta?.publication ? ` (données Enedis / RTE publiées le ${esc(state.zonesMeta.publication.replace(/\./g, "/"))})` : "";
+    box.innerHTML = `<div class="zone-card z-${ZONE_ST[zi.k]?.cls || "out"}"><div><b>${esc(zi.t)}</b> : ${esc(zi.d)}.${zi.edge !== null && zi.edge !== undefined ? ` <span class="pm">Site à ${fmt(zi.edge, 0)} m d'une limite de zone : vérifier sur la carte Enedis.</span>` : ""}</div>
+      <div class="pm"><a href="${ZONES_PAGE}" target="_blank" rel="noopener">Carte des zones en contrainte</a>${pub}</div></div>`;
+  }
+  const zoneChip = (p) => {
+    const z = zoneAt(p.lat, p.lon); if (!z) return "";
+    if (z.s === "S") return `<span class="chip zsat" title="${esc(ZONE_ST.S.d)}">zone saturée (pas de capacité avant 5 ans)</span>`;
+    if (z.s === "T") return `<span class="chip warn" title="${esc(ZONE_ST.T.d)}">zone partiellement saturée</span>`;
+    return "";
+  };
 
   /* ---------- raccordement sur le réseau HTA existant ----------
    * Tracé des lignes HTA : open data Enedis (data-fair, jeux reseau-hta et reseau-souterrain-hta), interrogé autour du site.
@@ -1336,6 +1439,7 @@
       state.collected = (Array.isArray(pj) ? pj : []).map((p) => projOf({ ...p, kind: "collecte", id: "c:" + p.id, rac: p.rac || [], l: p.l || [], src: p.src || [] }));
       state.projMeta = state.collected.length ? pm : null;
     } catch (_) {}
+    loadZones(); // en arrière-plan (≈ 2,6 Mo)
     try {
       const [etf, pv] = await Promise.all([
         fetch("data/etf.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),

@@ -348,6 +348,7 @@
         body: [
           ["Nom du projet", nom, "Commune", ville || "—"],
           ["Puissance d'injection", `${fmt(d.p)} MW`, "Coordonnées (WGS84)", `${d.site.lat.toFixed(5)}, ${d.site.lon.toFixed(5)}`],
+          ...(d.zoneC ? [["Zone en contrainte (Enedis / RTE)", { content: `${d.zoneC.t} : ${d.zoneC.d}.${d.zoneC.edge ? ` Site à ${fmt(d.zoneC.edge, 0)} m d'une limite de zone.` : ""}`, colSpan: 3, styles: d.zoneC.k === "S" ? { textColor: C.none, fontStyle: "bold" } : d.zoneC.k === "T" ? { textColor: C.part, fontStyle: "bold" } : {} }]] : []),
           ["Solution étudiée", "raccordement sur une ligne HTA existante", "Câble (contrôle de chute de tension)", hb ? `3×1×${hb.s} mm² Alu, dU ${fmt(hb.du, 1)} %` : "à vérifier"],
           ["Tension de raccordement", `${fmt(d.pr.kV, 1)} kV`, "Poste de livraison", `${fmt(d.pr.cPdl / 1e3, 0)} k€`],
         ],
@@ -361,6 +362,7 @@
       body: [
         ["Nom du projet", nom, "Commune", ville || "—"],
         ["Puissance d'injection", `${fmt(d.p)} MW`, "Coordonnées (WGS84)", `${d.site.lat.toFixed(5)}, ${d.site.lon.toFixed(5)}`],
+        ...(d.zoneC ? [["Zone en contrainte (Enedis / RTE)", { content: `${d.zoneC.t} : ${d.zoneC.d}.${d.zoneC.edge ? ` Site à ${fmt(d.zoneC.edge, 0)} m d'une limite de zone.` : ""}`, colSpan: 3, styles: d.zoneC.k === "S" ? { textColor: C.none, fontStyle: "bold" } : d.zoneC.k === "T" ? { textColor: C.part, fontStyle: "bold" } : {} }]] : []),
         ["Câbles HTA en parallèle", `${c.dep} (${fmt(d.pr.pDep)} MW max par câble${c.cab.added ? ", + " + c.cab.added + " pour la chute de tension" : ""})`, "Câble HTA retenu", prixTxt],
         ["Tension de raccordement", `${fmt(d.pr.kV, 1)} kV`, "Chute de tension max.", `${fmt(d.pr.duMax, 1)} %`],
         ["Cellule départ (par câble)", `${fmt(d.pr.cCell / 1e3, 0)} k€`, "Poste de livraison (par câble)", `${fmt(d.pr.cPdl / 1e3, 0)} k€`],
@@ -540,6 +542,7 @@
     heading("Hypothèses, sources et limites", 40);
     set(7.6, "normal", C.muted);
     const notes = [
+      ...(d.zoneC ? [`Zones en contrainte : carte Enedis / RTE des zones en contrainte pour raccorder de nouveaux projets de production HTA/BT${d.zoneC.pub ? `, données publiées le ${d.zoneC.pub.replace(/\./g, "/")}` : ""} (observatoire.enedis.fr), à titre indicatif.`] : []),
       `Capacités d'accueil, quote-part et travaux : Capareseau (RTE et gestionnaires de distribution), extraction du ${d.extraction || "—"}${HM ? "" : `, mise à jour du poste étudié le ${P.up || "—"}`}. Les capacités évoluent en continu : seule une demande de raccordement (proposition technique et financière) engage le gestionnaire de réseau.`,
       `Coût : quote-part S3REnR × puissance d'injection, plus liaison HTA souterraine sur la longueur du trajet piéton (3×1×240 mm² Alu à ${fmt(d.pr.cMl, 0)} €/m ou 3×1×400 mm² Alu à ${fmt(d.pr.cMl2, 0)} €/m selon le calcul de chute de tension ; ${fmt(d.pr.pDep)} MW max par câble, au-delà câble doublé à ${fmt(d.pr.cMlB, 0)} ou ${fmt(d.pr.cMl2B, 0)} €/m), une cellule départ (${fmt(d.pr.cCell / 1e3, 0)} k€) et un poste de livraison (${fmt(d.pr.cPdl / 1e3, 0)} k€) par câble triphasé. Ordres de grandeur pour une pré-étude, hors renforcements, études et frais de gestion.`,
       `Câbles : aluminium 12/20 kV (NF C 33-226), trois unipolaires en trèfle enterrés ; valeurs typiques de catalogue (240 mm² : R 0,161 Ω/km à 90 °C, X 0,11 Ω/km, Iz 375 A ; 400 mm² : R 0,102 Ω/km, X 0,105 Ω/km, Iz 480 A${d.pr.kIz !== 1 ? `, Iz × ${fmt(d.pr.kIz, 2)} pour la pose` : ""} ; 240 mm² limité à ${fmt(d.pr.p240, 1)} MW par câble), à confirmer avec la fiche du fabricant et les conditions de pose. La tension HTA du poste n'étant pas publiée par Capareseau, ${fmt(d.pr.kV, 1)} kV est une hypothèse.`,

@@ -109,10 +109,12 @@
         </div>
       </div>
       <div id="site" class="site"></div>
+      <div id="zoneBox"></div>
       <div id="htaBox"></div>
       <ol id="list" class="list"></ol>
       <div id="privList" class="privlist" hidden></div>
       <p id="hint" class="hint">Cliquez (ou touchez) la carte pour placer le site envisagé, ou cherchez une adresse. Le marqueur peut ensuite être déplacé.</p>
+      <p class="hint zsrc">Zones en contrainte pour raccorder de nouveaux projets de production HTA/BT : <a href="https://observatoire.enedis.fr/services/carte-zones-contrainte-projets-enr/carte" target="_blank" rel="noopener">carte Enedis / RTE de l'Observatoire de la transition écologique</a>.</p>
       <p id="dragHint" class="hint" hidden>Les postes numérotés se déplacent à la souris pour corriger leur position (vue « Photographies aériennes » dans le sélecteur de fonds) ; le trajet et le coût sont alors recalculés.</p>
     </section>
 
@@ -147,6 +149,8 @@
       <div><i class="lg t-eol"></i>projet éolien</div>
       <div><i class="lg t-bess"></i>projet de stockage</div>
       <div><i class="lg same"></i>raccordement envisagé sur le poste étudié</div>
+      <div><i class="lg-zone sat"></i>zone saturée (Enedis / RTE)</div>
+      <div><i class="lg-zone ten"></i>zone partiellement saturée</div>
       <div><i class="lg-arc"></i>arc projet → poste de raccordement envisagé (autre option en pointillés)</div>
       <div><i class="pin-priv t-prod"></i>poste privé de producteur (OSM)</div>
       <div><i class="pin-priv t-ind"></i>poste privé industriel ou autre</div>

@@ -418,51 +418,10 @@ def positions():
     json.dump(postes, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
-# ------------------------------------------------------------------ zones en contrainte Enedis / RTE
-# Carte des zones en contrainte pour raccorder de nouveaux projets de production HTA/BT (observatoire Enedis) :
-# une zone par territoire de poste source, statut SATUREE (aucune capacité avant au moins 5 ans), EN_TENSION,
-# FAVORABLE, TRES_FAVORABLE ou ELD (zone non opérée par Enedis).
-ZONES_URL = "https://observatoire.enedis.fr/sites/default/files/processed_json/capca.json"
-ZONES_PAGE = "https://observatoire.enedis.fr/services/carte-zones-contrainte-projets-enr/carte"
-
-
-def zones():
-    from shapely.geometry import shape, mapping
-    raw = cp.http(ZONES_URL, binary=True, timeout=180)
-    j = json.loads(raw)
-    geo = j["data"]["geo_status_data"]
-    date = ((j.get("metadata") or {}).get("dates_source") or {}).get("capca")  # « 01.12.2026 »
-    feats, cnt = [], {}
-    for z in geo.values():
-        st = z.get("status")
-        g = z.get("geometry")
-        if not g:
-            continue
-        try:
-            shp = shape(g).simplify(0.0008, preserve_topology=True)  # ~ 60-90 m
-        except Exception as e:
-            log(f"  zone {z.get('id')} : géométrie illisible ({e})")
-            continue
-        if shp.is_empty:
-            continue
-        gm = json.loads(json.dumps(mapping(shp)), parse_float=lambda x: round(float(x), 4))
-        feats.append({"type": "Feature", "properties": {"id": str(z.get("id")), "s": st}, "geometry": gm})
-        cnt[st] = cnt.get(st, 0) + 1
-    if len(feats) < 500:
-        raise RuntimeError(f"seulement {len(feats)} zones lues")
-    d = None
-    if date and re.match(r"\d\d\.\d\d\.\d{4}$", date):
-        d = f"{date[6:]}-{date[3:5]}-{date[:2]}"
-    out = {"type": "FeatureCollection", "meta": {"maj": dt.date.today().isoformat(), "publication": d, "source": ZONES_PAGE, "n": len(feats), "statuts": cnt},
-           "features": feats}
-    json.dump(out, open(os.path.join(DATA, "zones-contrainte.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    log(f"Zones en contrainte : {len(feats)} zones {cnt}, publication {d}, {os.path.getsize(os.path.join(DATA, 'zones-contrainte.json')) // 1024} ko")
-
-
 if __name__ == "__main__":
     what = sys.argv[1:] or ["etf", "prives"]
     ok, ko = [], []
-    for name, fn in (("etf", etf), ("prives", prives), ("positions", positions), ("zones", zones)):
+    for name, fn in (("etf", etf), ("prives", prives), ("positions", positions)):
         if name not in what:
             continue
         try:

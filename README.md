@@ -84,6 +84,18 @@ Champs Capareseau conservés (voir `site/datas/AttributeConfig.json` sur capares
 - `RTE_CDR`, `GRD1_CDR` capacité réservée disponible sans travaux vue de RTE / du GRD
 - `RTE_TVX` travaux prévus au schéma
 
+## Zones en contrainte Enedis / RTE
+
+Le site étudié est situé sur la [carte des zones en contrainte pour raccorder de nouveaux projets de production HTA/BT](https://observatoire.enedis.fr/services/carte-zones-contrainte-projets-enr/carte) publiée par Enedis avec RTE (une zone par territoire de poste source) :
+
+- **zone saturée** : aucune capacité disponible avant au moins 5 ans, sous réserve que les projets ayant réservé leur capacité soient réalisés dans les délais annoncés ;
+- **zone partiellement saturée** (statut « en tension » des données) : capacité à vérifier dans la cartographie des capacités Enedis, sous réserve de confirmation par RTE ;
+- zone non saturée (favorable ou très favorable), ou zone non opérée par Enedis (entreprise locale de distribution).
+
+L'encadré en tête des résultats donne le statut du site (et signale un site à moins de 300 m d'une limite de zone), chaque poste porte une pastille s'il est en zone saturée ou partiellement saturée, les zones saturées (rouge) et partiellement saturées (orange) sont tracées sur la carte, et le statut figure dans le rapport PDF. Le lien vers la carte Enedis est rappelé en bas des résultats.
+
+`data/zones-contrainte.json` est une copie simplifiée (≈ 80 m, coordonnées × 10⁴ codées en écarts successifs) du fichier de la carte Enedis. Le site de l'observatoire refuse les serveurs de GitHub Actions : la copie se met à jour depuis un navigateur (extraction du fichier `processed_json/capca.json` de la page, puis enregistrement dans le dépôt). Données publiées le 01/12/2026.
+
 ## Raccordement sur le réseau HTA existant
 
 Pour les petits projets (2 MW par défaut, réglable dans « Raccordement sur le réseau HTA existant »), l'outil lit autour du site le tracé des lignes HTA aériennes et souterraines de l'[open data Enedis](https://opendata.enedis.fr/) (mis à jour deux fois par an), repère le point de ligne le plus proche, calcule la liaison par le trajet piéton et en estime le coût : quote-part S3REnR (due au-delà de 250 kVA) et travaux au [barème de raccordement Enedis V8](https://www.cre.fr/fileadmin/Documents/Deliberations/2026/260728_2026-160_Bareme_de_raccordement_Enedis_Annexe.pdf) en vigueur depuis le 28/10/2026 : extension HTA (§ 7.4, ZFA : 6 183 € + 3 863 € de parts fixes, 145 €/m sur les 400 premiers mètres puis 107 €/m ; ZFB : 7 980 € + 3 506 €, 202 €/m, sur devis au-delà de 400 m) et armoire de coupure HTA (§ 19, 25 631 €), en € HT ; plus le poste de livraison, sans cellule au poste source.
