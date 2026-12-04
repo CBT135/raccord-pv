@@ -1,6 +1,6 @@
 {
- "extraction": "2026-10-27",
- "source": "capareseau.fr (extrait navigateur)",
+ "extraction": "2026-12-04",
+ "source": "capareseau.fr",
  "nb_postes": 3116,
  "regions": {
   "11": {
@@ -56,12 +56,12 @@
   "84": {
    "nom": "Auvergne-Rhône-Alpes",
    "postes": 494,
-   "maj_max": "2026-10-12"
+   "maj_max": "2026-11-10"
   },
   "93": {
    "nom": "Provence-Alpes-Côte d'Azur",
    "postes": 246,
-   "maj_max": "2026-06-27"
+   "maj_max": "2026-12-03"
   }
  }
 }
