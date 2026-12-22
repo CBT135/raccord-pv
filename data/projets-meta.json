@@ -1,6 +1,6 @@
 {
- "collecte": "2026-12-21",
- "depuis": "2020-12-21",
+ "collecte": "2026-12-22",
+ "depuis": "2020-12-22",
  "sources": {
   "pe": 2754,
   "novae": 1159,
@@ -11,7 +11,7 @@
   "pe": "2026-12-21",
   "novae": "2026-12-21",
   "mrae": "2026-12-21",
-  "pref": "2026-12-21"
+  "pref": "2026-12-22"
  },
  "prefectures": {
   "01": {
@@ -33,7 +33,7 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "05": {
    "resultats": 83,
@@ -104,7 +104,7 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "19": {
    "resultats": 17,
@@ -120,7 +120,7 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "23": {
    "resultats": 10,
@@ -146,31 +146,31 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "28": {
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "29": {
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "30": {
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "31": {
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "32": {
    "resultats": 129,
@@ -181,7 +181,7 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "34": {
    "resultats": 13,
@@ -197,13 +197,13 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "37": {
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "38": {
    "resultats": 10,
@@ -399,13 +399,13 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "78": {
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "79": {
    "resultats": 10,
@@ -471,7 +471,7 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "92": {
    "resultats": 2,
@@ -482,7 +482,7 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   },
   "94": {
    "resultats": 6,
@@ -493,10 +493,10 @@
    "resultats": 0,
    "projets": 0,
    "erreur": "HTTP Error 404: Not Found",
-   "le": "2026-12-21"
+   "le": "2026-12-22"
   }
  },
- "documents_lus": 85,
+ "documents_lus": 0,
  "documents_en_attente": 0,
  "projets": {
   "total": 4067,
@@ -506,5 +506,5 @@
   "pv": 2514,
   "bess": 105
  },
- "duree_s": 1016
+ "duree_s": 79
 }
